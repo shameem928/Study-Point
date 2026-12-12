@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "AdmissionEnquiry": {
+      "title": "AdmissionEnquiry",
+      "description": "Admission enquiry submitted by a parent for Study Point Play School.",
+      "type": "object",
+      "properties": {
+        "parentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of parent or guardian"
+        },
+        "childName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the child"
+        },
+        "childAge": {
+          "type": "number",
+          "description": "Child age in years (between 1 and 8)"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{7,20}$",
+          "description": "Contact phone number"
+        },
+        "classInterested": {
+          "type": "string",
+          "enum": ["Play Group", "Nursery", "LKG", "UKG"],
+          "description": "Target preschool class"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Optional parent message or questions"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Admitted"],
+          "description": "Admission review status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of enquiry creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "parentName",
+        "childName",
+        "childAge",
+        "phone",
+        "classInterested",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student record managed by Study Point administrators.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "age": {
+          "type": "number"
+        },
+        "className": {
+          "type": "string",
+          "enum": ["Play Group", "Nursery", "LKG", "UKG"]
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{7,20}$"
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "admissionDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentName",
+        "age",
+        "className",
+        "parentName",
+        "phone",
+        "rollNumber",
+        "admissionDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Public faculty profile for Study Point Play School teachers.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "experience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "qualification": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "avatarKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "roleTitle",
+        "experience",
+        "qualification",
+        "bio",
+        "avatarKey",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "General contact enquiry submitted via Study Point website.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{7,20}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Unread", "Read"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "phone",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Study Point administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/AdmissionEnquiry" },
+      "description": "Admission enquiry submissions from parents (public create, admin read/update/delete)."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Enrolled student directory (admin read/write only)."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Faculty profiles displayed on public site and managed by admins."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact section enquiries (public create, admin read/update/delete)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}

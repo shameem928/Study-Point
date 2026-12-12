@@ -1,11 +1,26 @@
-<div align="center">
+# Study Point Play School
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Play School website and integrated Admin Dashboard (`/admin`) built with React, Vite, Tailwind CSS, Firebase Authentication & Firestore, and Google Maps.
 
-  <h1>Built with AI Studio</h2>
+## Deploying to GitHub & Netlify
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. **Push to GitHub**:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial Study Point Play School website"
+   git branch -M main
+   git remote add origin <YOUR_GITHUB_REPO_URL>
+   git push -u origin main
+   ```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+2. **Deploy on Netlify**:
+   - In Netlify, choose **Add new site → Import an existing project** and connect your GitHub repository.
+   - Netlify automatically reads `netlify.toml` (`npm run build`, publish directory `dist`, SPA redirect `/* -> /index.html`).
+   - Under **Site configuration → Environment variables**, add:
+     - `VITE_GOOGLE_MAPS_API_KEY` (your restricted Google Maps API key).
 
-</div>
+3. **Firebase Post-Deploy Checklist**:
+   - In **Firebase Console → Authentication → Settings → Authorized domains**, add your Netlify domain (e.g. `your-site.netlify.app`).
+   - In **Authentication → Sign-in method**, enable **Email/Password** (and **Google** if used) and add admin users under **Users**.
+   - Ensure `firestore.rules` is deployed (`firebase deploy --only firestore:rules` or via AI Studio).

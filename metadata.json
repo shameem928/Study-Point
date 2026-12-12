@@ -1,0 +1,6 @@
+{
+  "name": "Study Point",
+  "description": "Study Point Play School & Preschool in Mahipalpur, New Delhi — joyful early childhood learning with Play Group, Nursery, LKG, UKG, creative activities, and an integrated Admin Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,226 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'ms2861604@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPhone(phone) {
+      return phone is string && phone.size() >= 7 && phone.size() <= 20 && phone.matches('^[0-9+\\-\\s()]{7,20}$');
+    }
+
+    function isValidClass(c) {
+      return c is string && c in ['Play Group', 'Nursery', 'LKG', 'UKG'];
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+        'parentName', 'childName', 'childAge', 'phone',
+        'classInterested', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'parentName', 'childName', 'childAge', 'phone',
+        'classInterested', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.parentName is string && data.parentName.size() >= 2 && data.parentName.size() <= 100 &&
+      data.childName is string && data.childName.size() >= 2 && data.childName.size() <= 100 &&
+      (data.childAge is number || data.childAge is int) && data.childAge >= 1 && data.childAge <= 8 &&
+      isValidPhone(data.phone) &&
+      isValidClass(data.classInterested) &&
+      data.message is string && data.message.size() <= 1000 &&
+      data.status is string && data.status in ['New', 'Contacted', 'Admitted'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+        'studentName', 'age', 'className', 'parentName', 'phone',
+        'rollNumber', 'admissionDate', 'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'studentName', 'age', 'className', 'parentName', 'phone',
+        'rollNumber', 'admissionDate', 'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+      (data.age is number || data.age is int) && data.age >= 1 && data.age <= 8 &&
+      isValidClass(data.className) &&
+      data.parentName is string && data.parentName.size() >= 2 && data.parentName.size() <= 100 &&
+      isValidPhone(data.phone) &&
+      data.rollNumber is string && data.rollNumber.size() >= 1 && data.rollNumber.size() <= 30 &&
+      data.admissionDate is string && data.admissionDate.size() >= 4 && data.admissionDate.size() <= 20 &&
+      data.notes is string && data.notes.size() <= 500 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTeacher(data) {
+      return data.keys().hasAll([
+        'name', 'subject', 'roleTitle', 'experience', 'qualification',
+        'bio', 'avatarKey', 'displayOrder', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'subject', 'roleTitle', 'experience', 'qualification',
+        'bio', 'avatarKey', 'displayOrder', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+      data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+      data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 80 &&
+      data.experience is string && data.experience.size() >= 1 && data.experience.size() <= 40 &&
+      data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 100 &&
+      data.bio is string && data.bio.size() >= 5 && data.bio.size() <= 400 &&
+      data.avatarKey is string && data.avatarKey.size() >= 1 && data.avatarKey.size() <= 100 &&
+      (data.displayOrder is number || data.displayOrder is int) && data.displayOrder >= 0 && data.displayOrder <= 100 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+        'name', 'phone', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'phone', 'message', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+      isValidPhone(data.phone) &&
+      data.message is string && data.message.size() >= 5 && data.message.size() <= 1000 &&
+      data.status is string && data.status in ['Unread', 'Read'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+      data.role == 'admin' &&
+      data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'parentName', 'childName', 'childAge', 'phone',
+          'classInterested', 'message', 'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'age', 'className', 'parentName', 'phone',
+          'rollNumber', 'admissionDate', 'notes', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(studentId) && isAdmin();
+    }
+
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId);
+      allow list: if true;
+      allow create: if isSignedIn() &&
+        isValidId(teacherId) &&
+        isValidTeacher(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(teacherId) &&
+        isValidTeacher(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subject', 'roleTitle', 'experience', 'qualification',
+          'bio', 'avatarKey', 'displayOrder', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(teacherId) && isAdmin();
+    }
+
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().status == 'Unread' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(messageId) &&
+        isValidContactMessage(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'phone', 'message', 'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(adminId) && adminId != request.auth.uid && isAdmin();
+    }
+  }
+}
